@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="daily-board-app" content="2026-12-14.1">
+<meta name="daily-board-app" content="2026-12-14.2">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Daily Board</title>
 <style>
@@ -18,6 +18,7 @@ header{display:flex;align-items:flex-end;padding:2.4rem 3.6rem 1.4rem}
 .title h1{font-size:3.4rem;font-weight:600;letter-spacing:-.01em;margin-top:.3rem;line-height:1.1}
 .right{text-align:right}
 .clock{font-size:3.4rem;font-weight:300;font-variant-numeric:tabular-nums;line-height:1}
+.clock .ap{font-size:1.5rem;margin-left:.5rem;color:var(--mute);font-weight:400}
 .views{display:flex;gap:.4rem;justify-content:flex-end;margin-top:1rem}
 .views span{font-size:1.15rem;padding:.45rem 1.2rem;border-radius:2rem;color:var(--mute)}
 .views span.on{background:var(--pill);color:var(--onacc);font-weight:600}
@@ -40,7 +41,7 @@ footer span{margin-left:2rem}
 .hero .sep{border-top:1px solid var(--line);margin:auto 0 1.4rem;padding-top:1.6rem}
 .hero .tm{font-size:1.15rem;color:var(--mute);letter-spacing:.12em;text-transform:uppercase;font-weight:600;margin-bottom:.8rem}
 .mini{display:flex;align-items:center;gap:1rem;font-size:1.3rem;padding:.35rem 0}
-.mini .t{color:var(--mute);width:5.2rem;font-variant-numeric:tabular-nums}
+.mini .t{color:var(--mute);width:7.2rem;font-variant-numeric:tabular-nums}
 .agenda{overflow:hidden}
 .agenda .head{font-size:1.15rem;color:var(--mute);letter-spacing:.12em;text-transform:uppercase;font-weight:600;margin:.6rem 0 1rem}
 .item{display:flex;gap:1.6rem;padding:1.15rem 0;border-bottom:1px solid var(--line);align-items:flex-start}
@@ -144,7 +145,9 @@ const pad=n=>String(n).padStart(2,'0');
 const dk=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
 const sod=d=>new Date(d.getFullYear(),d.getMonth(),d.getDate());
 const addDays=(d,n)=>new Date(d.getFullYear(),d.getMonth(),d.getDate()+n,d.getHours(),d.getMinutes(),d.getSeconds());
-const hm=d=>pad(d.getHours())+':'+pad(d.getMinutes());
+const hm=d=>{let h=d.getHours();const ap=h<12?'AM':'PM';h=h%12||12;return h+':'+pad(d.getMinutes())+' '+ap};
+const hmS=d=>{let h=d.getHours(),m=d.getMinutes();const ap=h<12?'AM':'PM';h=h%12||12;return h+(m?':'+pad(m):'')+' '+ap};
+const clk=d=>{let h=d.getHours();const ap=h<12?'AM':'PM';h=h%12||12;return h+':'+pad(d.getMinutes())+'<span class="ap">'+ap+'</span>'};
 const store={get(k,f){try{const v=localStorage.getItem(k);return v==null?f:JSON.parse(v)}catch(e){return f}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 
 /* ---------------- calendars config ---------------- */
@@ -364,7 +367,7 @@ function renderMonth(){
   for(let i=0;i<weeks*7;i++){
     const d=addDays(start,i),out=d.getMonth()!==first.getMonth(),evs=out?[]:eventsOn(d);
     h+=`<div class="cell ${out?'out':''} ${dk(d)===dk(t)?'td':''}"><div class="n">${d.getDate()}</div>`+
-      evs.map(e=>`<div class="mc"><span class="dot" style="background:${e.color}"></span>${e.allDay?'':`<span class="mt">${hm(e.start)}</span>`}<span>${esc(e.title)}</span></div>`).join('')+'</div>';
+      evs.map(e=>`<div class="mc"><span class="dot" style="background:${e.color}"></span>${e.allDay?'':`<span class="mt">${hmS(e.start)}</span>`}<span>${esc(e.title)}</span></div>`).join('')+'</div>';
   }
   $('main').innerHTML=h+'</div></div>';
   $('main').querySelectorAll('.cell').forEach(c=>{
@@ -376,7 +379,7 @@ function renderMonth(){
 }
 function render(){
   const now=new Date();
-  $('clock').textContent=hm(now);
+  $('clock').innerHTML=clk(now);
   document.querySelectorAll('#views span').forEach(s=>s.classList.toggle('on',s.dataset.v===view));
   if(view==='day')renderDay();else if(view==='week')renderWeek();else renderMonth();
   const unit={day:'day',week:'week',month:'month'}[view];
